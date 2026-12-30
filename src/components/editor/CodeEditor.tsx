@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Editor, { type Monaco, type OnMount } from '@monaco-editor/react';
+import './monacoSetup';
 import type { editor } from 'monaco-editor';
 import { CodeXml, Download, FilePlus2, Upload } from 'lucide-react';
 import { PaneExpandButton } from '../common/PaneExpandButton';

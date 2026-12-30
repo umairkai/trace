@@ -173,6 +173,12 @@ Verify with `curl -sI <url> | grep -i cross-origin` and in the browser console: 
 
 ---
 
+## Editor dependency security
+
+Monaco is bundled locally through `src/components/editor/monacoSetup.ts` instead of using the CDN default in @monaco-editor/loader. Monaco 0.58.0 embeds DOMPurify 3.4.17; the npm override and Vite alias intentionally force the patched DOMPurify 3.5.2 dependency, including the sanitizer actually shipped in the browser bundle. When upgrading Monaco, reassess this alias and override against the upstream package. Verify with `npm audit` and inspect the built assets for the sanitizer version.
+
+---
+
 ## Commands & Verification
 
 ```bash

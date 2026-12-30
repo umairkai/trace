@@ -104,6 +104,13 @@ function pyodideAssetsPlugin(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), pyodideAssetsPlugin()],
+  resolve: {
+    alias: [
+      // Monaco 0.58 embeds DOMPurify 3.4.17 as an ESM module. Redirect
+      // that import to the patched npm dependency, not just its lockfile.
+      { find: /^\.\/dompurify\/dompurify\.js$/, replacement: 'dompurify' },
+    ],
+  },
   optimizeDeps: {
     exclude: ['pyodide'],
   },

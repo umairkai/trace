@@ -14,7 +14,9 @@
     "@monaco-editor/react": "^4.7.0",
     "@react-three/fiber": "^9.8.2",
     "@xyflow/react": "^12.4.4",
+    "dompurify": "3.5.2",
     "lucide-react": "^0.475.0",
+    "monaco-editor": "0.58.0",
     "pyodide": "^0.27.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -30,5 +32,8 @@
     "tailwindcss": "^4.0.9",
     "typescript": "~5.7.2",
     "vite": "^6.2.0"
+  },
+  "overrides": {
+    "dompurify": "3.5.2"
   }
 }
