@@ -219,9 +219,14 @@ export function App({ active, onOpenScene }: {
         ? 'Write Python code or open an example to trace how it runs.'
         : 'Run your code to see it execute one step at a time.';
   const jumpToNode = useCallback((nodeId: string) => {
+    if (!nodeId) return;
     const step = execution.trace?.snapshots.find((item) => item.activeNodeId === nodeId);
     if (step) execution.jumpToStep(step.index);
   }, [execution.trace, execution.jumpToStep]);
+
+  const limitError = !isRunning && execution.trace?.finalError?.type === 'TraceLimitError'
+    ? execution.trace.finalError
+    : null;
 
   const codeHasChanged = Boolean(execution.trace && execution.trace.sourceCode !== execution.code);
 
@@ -271,6 +276,7 @@ export function App({ active, onOpenScene }: {
         isRunning={isRunning}
         engineLabel={execution.engineLabel}
         showDetails={showDetails}
+        maxSteps={execution.maxSteps}
         runMode={execution.runMode}
         functionAnalysis={execution.functionAnalysis}
         isAnalyzingFunctions={execution.isAnalyzingFunctions}
@@ -281,6 +287,7 @@ export function App({ active, onOpenScene }: {
         onSelectFunction={execution.selectFunction}
         onFunctionArgumentChange={execution.setFunctionArgumentValue}
         onResetFunctionArguments={execution.resetFunctionArguments}
+        onMaxStepsChange={execution.setMaxSteps}
         onShowDetails={setShowDetails}
         onSelectSample={requestSelectSample}
         onRun={run}
@@ -297,6 +304,18 @@ export function App({ active, onOpenScene }: {
         </div>
 
         {execution.errorBanner && <p role="alert" className="run-error">{execution.errorBanner}</p>}
+
+        {limitError && (
+          <div role="alert" className="run-error trace-limit-notice">
+            <span>{limitError.message} Recorded steps remain available for navigation.</span>
+            <button
+              type="button"
+              onClick={() => execution.jumpToStep(Math.max(0, execution.totalSteps - 1))}
+            >
+              Jump to stop
+            </button>
+          </div>
+        )}
 
         {!isRunning && execution.runMode === 'function' && execution.trace?.functionRun && (
           <FunctionResultBanner summary={execution.trace.functionRun} />

@@ -32,7 +32,8 @@ export function GraphCamera({
     const hasNewBounds = containerResized || previousFit?.revision !== revision;
     const bounds = flow.getNodesBounds(flow.getNodes().map((node) => node.id));
     const overview = getViewportForBounds(bounds, width, height, 0.02, MAX_AUTO_ZOOM, `${FRAME_PADDING}px`);
-    const active = (activeNodeId ? flow.getNode(activeNodeId) : undefined) ?? flow.getNodes()[0];
+    const activeNode = activeNodeId ? flow.getNode(activeNodeId) : undefined;
+    const active = activeNode ?? (hasNewBounds ? flow.getNodes()[0] : undefined);
     const duration = previousFit && !containerResized && !reducedMotion ? 150 : 0;
     lastFit.current = { revision, width, height };
 

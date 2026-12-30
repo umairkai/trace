@@ -303,6 +303,14 @@ export interface TraceSnapshot {
   readonly error?: ExecutionError;
 }
 
+export type StepLimitPreset = 500 | 2000 | 10000;
+
+export interface StepLimitOption {
+  readonly value: StepLimitPreset;
+  readonly label: string;
+  readonly description: string;
+}
+
 export interface TraceResult {
   readonly programId: string;
   readonly sourceCode: string;
@@ -310,6 +318,10 @@ export interface TraceResult {
   readonly durationMs: number;
   readonly flowchart: FlowGraphBlueprint;
   readonly snapshots: readonly TraceSnapshot[];
+  /** Flat console stream stored once for compact traces (avoids O(N²) duplication). */
+  readonly consoleEntries?: readonly ConsoleEntry[];
+  /** When true, cumulative per-step arrays are reconstructed client-side from snapshots. */
+  readonly compactSnapshots?: boolean;
   readonly finalError?: ExecutionError;
   readonly functionRun?: FunctionRunSummary;
 }

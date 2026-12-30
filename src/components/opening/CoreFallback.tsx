@@ -89,13 +89,13 @@ export function CoreFallback({ hoveredLayer = null }: { readonly hoveredLayer?: 
       <g fill="none" strokeWidth="1.15" strokeDasharray="4 4">
         <path
           d={`M${project([-0.8, 1.64, -0.3])}L${project([-0.1, 0.56, -0.5])}L${project([0.5, -0.54, 0.1])}L${project([0.2, -1.62, -0.4])}`}
-          stroke={PALETTE.pink}
-          strokeOpacity="0.65"
+          stroke={PALETTE.yellow}
+          strokeOpacity="0.68"
         />
         <path
           d={`M${project([-1.1, 1.64, 0.9])}L${project([-1.1, -1.62, 0.9])}`}
-          stroke={PALETTE.cyan}
-          strokeOpacity="0.65"
+          stroke={PALETTE.teal}
+          strokeOpacity="0.68"
         />
       </g>
     </svg>

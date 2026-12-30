@@ -57,9 +57,9 @@ export function TechnicalGrid({ elapsedRef }: { readonly elapsedRef: { current: 
         uniforms: {
           uTime: { value: 0 },
           uReveal: { value: 0 },
-          uMinorColor: { value: new Vector3(0.28, 0.14, 0.58) },
-          uMajorColor: { value: new Vector3(0.66, 0.36, 0.98) },
-          uAccentColor: { value: new Vector3(0.88, 0.3, 0.9) },
+          uMinorColor: { value: new Vector3(0.14, 0.24, 0.30) },
+          uMajorColor: { value: new Vector3(0.26, 0.48, 0.68) },
+          uAccentColor: { value: new Vector3(0.39, 0.79, 0.71) },
         },
         vertexShader: /* glsl */ `
           varying vec2 vWorldXZ;
@@ -108,7 +108,7 @@ export function TechnicalGrid({ elapsedRef }: { readonly elapsedRef: { current: 
                        + uMajorColor * major * 0.85
                        + uAccentColor * axis * 0.55
                        + uAccentColor * pulse * (0.28 + major * 0.7 + minor * 0.4)
-                       + vec3(0.16, 0.06, 0.42) * halo;
+                       + vec3(0.06, 0.20, 0.28) * halo;
 
             float alpha = (minor * 0.34 + major * 0.52 + axis * 0.5 + pulse * 0.42 + halo * 0.45)
                           * revealMask * radialFade;
@@ -333,7 +333,7 @@ export function ContainmentCube({ elapsedRef }: { readonly elapsedRef: { current
       <group ref={ringRef} position={[0, GRID_Y + 0.06, 0]}>
         <lineSegments geometry={outerRingGeo}>
           <lineBasicMaterial
-            color={PALETTE.pink}
+            color={PALETTE.teal}
             transparent
             opacity={0.34}
             depthWrite={false}
@@ -442,14 +442,14 @@ function SourceCodeLayer({ elapsedRef, hoveredLayer }: SharedAnimProps) {
       {/* Faint gutter divider */}
       <mesh position={[-1.08, 0.024, 0]}>
         <boxGeometry args={[0.014, 0.01, 2.75]} />
-        <meshBasicMaterial color={PALETTE.pink} transparent opacity={0.38 * emphasis} />
+        <meshBasicMaterial color={PALETTE.teal} transparent opacity={0.34 * emphasis} />
       </mesh>
 
       {/* Active sweeping execution cursor bar */}
       <mesh ref={cursorRef} position={[0.04, 0.032, -1.16]}>
         <boxGeometry args={[2.86, 0.018, 0.24]} />
         <meshBasicMaterial
-          color={PALETTE.pink}
+          color={PALETTE.teal}
           transparent
           opacity={Math.min(0.42, 0.24 * emphasis)}
           blending={AdditiveBlending}
@@ -466,7 +466,7 @@ function SourceCodeLayer({ elapsedRef, hoveredLayer }: SharedAnimProps) {
             {/* Gutter line-number tick */}
             <mesh position={[-1.26, 0.03, z]}>
               <boxGeometry args={[0.14, 0.018, 0.06]} />
-              <meshBasicMaterial color={PALETTE.violetSoft} transparent opacity={0.48 * emphasis} />
+              <meshBasicMaterial color={PALETTE.blueSoft} transparent opacity={0.48 * emphasis} />
             </mesh>
             {bar.segments.map((seg, sIdx) => {
               const cx = xCursor + seg.width / 2;
@@ -512,12 +512,12 @@ function ExpressionTreeLayer({ elapsedRef, hoveredLayer }: SharedAnimProps) {
     ];
     const up = new Vector3(0, 1, 0);
     const rawLinks: [Vector3, Vector3, string][] = [
-      [root, leftOp, PALETTE.pink],
-      [root, rightOp, PALETTE.pink],
-      [leftOp, leaves[0]!, PALETTE.cyan],
-      [leftOp, leaves[1]!, PALETTE.violetSoft],
-      [rightOp, leaves[2]!, PALETTE.violetSoft],
-      [rightOp, leaves[3]!, PALETTE.cyan],
+      [root, leftOp, PALETTE.teal],
+      [root, rightOp, PALETTE.blue],
+      [leftOp, leaves[0]!, PALETTE.teal],
+      [leftOp, leaves[1]!, PALETTE.blueSoft],
+      [rightOp, leaves[2]!, PALETTE.graphite],
+      [rightOp, leaves[3]!, PALETTE.yellow],
     ];
     const links = rawLinks.map(([a, b, color]) => {
       const mid = new Vector3().addVectors(a, b).multiplyScalar(0.5);
@@ -564,12 +564,12 @@ function ExpressionTreeLayer({ elapsedRef, hoveredLayer }: SharedAnimProps) {
       {/* Root operator node + expanding evaluation pulse ring */}
       <mesh ref={rootNodeRef} position={tree.root}>
         <octahedronGeometry args={[0.21, 0]} />
-        <meshBasicMaterial color={PALETTE.pinkSoft} transparent opacity={Math.min(1, 0.94 * emphasis)} />
+        <meshBasicMaterial color={PALETTE.tealHot} transparent opacity={Math.min(1, 0.94 * emphasis)} />
       </mesh>
       <mesh ref={pulseRingRef} position={tree.root} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.24, 0.29, 28]} />
         <meshBasicMaterial
-          color={PALETTE.pink}
+          color={PALETTE.yellow}
           transparent
           opacity={0.45}
           side={DoubleSide}
@@ -582,7 +582,7 @@ function ExpressionTreeLayer({ elapsedRef, hoveredLayer }: SharedAnimProps) {
       {[tree.leftOp, tree.rightOp].map((pos, idx) => (
         <mesh key={`op-${idx}`} position={pos} rotation={[0, Math.PI / 4, 0]}>
           <boxGeometry args={[0.26, 0.14, 0.26]} />
-          <meshBasicMaterial color={PALETTE.strawberry} transparent opacity={Math.min(1, 0.88 * emphasis)} />
+          <meshBasicMaterial color={PALETTE.red} transparent opacity={Math.min(1, 0.88 * emphasis)} />
         </mesh>
       ))}
 
@@ -592,7 +592,7 @@ function ExpressionTreeLayer({ elapsedRef, hoveredLayer }: SharedAnimProps) {
           <mesh>
             <boxGeometry args={[0.28, 0.12, 0.28]} />
             <meshBasicMaterial
-              color={idx % 3 === 0 ? PALETTE.cyan : PALETTE.violetSoft}
+              color={idx % 3 === 0 ? PALETTE.teal : PALETTE.blueSoft}
               transparent
               opacity={Math.min(1, 0.85 * emphasis)}
             />
@@ -600,7 +600,7 @@ function ExpressionTreeLayer({ elapsedRef, hoveredLayer }: SharedAnimProps) {
           <mesh position={[0, -0.055, 0]} rotation={[-Math.PI / 2, 0, 0]}>
             <ringGeometry args={[0.19, 0.24, 4]} />
             <meshBasicMaterial
-              color={idx % 3 === 0 ? PALETTE.cyan : PALETTE.pink}
+              color={idx === 2 ? PALETTE.yellow : idx % 3 === 0 ? PALETTE.teal : PALETTE.blue}
               transparent
               opacity={0.45 * emphasis}
               side={DoubleSide}
@@ -653,7 +653,7 @@ function CallStackLayer({ elapsedRef, hoveredLayer }: SharedAnimProps) {
         const x = -0.34 + i * 0.22;
         const y = 0.11 + i * 0.11;
         const z = -0.22 + i * 0.15;
-        const frameColor = isTop ? PALETTE.pink : PALETTE.violet;
+        const frameColor = isTop ? PALETTE.teal : PALETTE.blue;
         return (
           <group
             key={`frame-${i}`}
@@ -671,7 +671,7 @@ function CallStackLayer({ elapsedRef, hoveredLayer }: SharedAnimProps) {
             </mesh>
             <lineSegments geometry={frameBorderGeo}>
               <lineBasicMaterial
-                color={isTop ? PALETTE.pinkSoft : PALETTE.violetSoft}
+                color={isTop ? PALETTE.tealHot : PALETTE.blueSoft}
                 transparent
                 opacity={Math.min(1, (isTop ? 0.96 : 0.68) * emphasis)}
                 depthWrite={false}
@@ -681,7 +681,7 @@ function CallStackLayer({ elapsedRef, hoveredLayer }: SharedAnimProps) {
             <mesh position={[-0.48, 0.032, -0.36]}>
               <boxGeometry args={[0.66, 0.016, 0.11]} />
               <meshBasicMaterial
-                color={isTop ? PALETTE.pinkSoft : PALETTE.violetSoft}
+                color={isTop ? PALETTE.tealHot : PALETTE.blueSoft}
                 transparent
                 opacity={0.78 * emphasis}
               />
@@ -689,7 +689,7 @@ function CallStackLayer({ elapsedRef, hoveredLayer }: SharedAnimProps) {
             <mesh position={[0.48, 0.032, -0.36]}>
               <boxGeometry args={[0.42, 0.016, 0.1]} />
               <meshBasicMaterial
-                color={PALETTE.cyan}
+                color={PALETTE.teal}
                 transparent
                 opacity={(isTop ? 0.92 : 0.52) * emphasis}
               />
@@ -697,7 +697,7 @@ function CallStackLayer({ elapsedRef, hoveredLayer }: SharedAnimProps) {
             <mesh position={[-0.25, 0.032, 0.1]}>
               <boxGeometry args={[1.08, 0.014, 0.06]} />
               <meshBasicMaterial
-                color={PALETTE.violet}
+                color={PALETTE.blue}
                 transparent
                 opacity={0.4 * emphasis}
               />
@@ -761,7 +761,7 @@ function ObjectMemoryLayer({ elapsedRef, hoveredLayer }: SharedAnimProps) {
           >
             <boxGeometry args={[0.36, isHot ? 0.22 : 0.13, 0.44]} />
             <meshBasicMaterial
-              color={isHot ? PALETTE.cyanHot : PALETTE.cyan}
+              color={isHot ? PALETTE.yellow : PALETTE.teal}
               transparent
               opacity={Math.min(1, (isHot ? 0.88 : 0.42) * emphasis)}
             />
@@ -774,15 +774,15 @@ function ObjectMemoryLayer({ elapsedRef, hoveredLayer }: SharedAnimProps) {
         <group key={`dict-row-${row}`} position={[-0.78, 0.09, 0.26 + row * 0.56]}>
           <mesh position={[-0.28, 0, 0]}>
             <boxGeometry args={[0.42, 0.12, 0.34]} />
-            <meshBasicMaterial color={PALETTE.violet} transparent opacity={0.62 * emphasis} />
+            <meshBasicMaterial color={PALETTE.blue} transparent opacity={0.62 * emphasis} />
           </mesh>
           <mesh position={[0.26, 0, 0]}>
             <boxGeometry args={[0.42, 0.12, 0.34]} />
-            <meshBasicMaterial color={PALETTE.cyan} transparent opacity={0.55 * emphasis} />
+            <meshBasicMaterial color={PALETTE.teal} transparent opacity={0.55 * emphasis} />
           </mesh>
           <mesh position={[-0.01, 0.02, 0]}>
             <boxGeometry args={[0.14, 0.02, 0.04]} />
-            <meshBasicMaterial color={PALETTE.pinkSoft} transparent opacity={0.9 * emphasis} />
+            <meshBasicMaterial color={PALETTE.yellow} transparent opacity={0.9 * emphasis} />
           </mesh>
         </group>
       ))}
@@ -790,15 +790,15 @@ function ObjectMemoryLayer({ elapsedRef, hoveredLayer }: SharedAnimProps) {
       {/* Object instance nodes + circular reference loop */}
       <mesh position={[0.42, 0.16, 0.68]}>
         <cylinderGeometry args={[0.24, 0.24, 0.24, 6]} />
-        <meshBasicMaterial color={PALETTE.cyan} transparent opacity={0.68 * emphasis} />
+        <meshBasicMaterial color={PALETTE.teal} transparent opacity={0.68 * emphasis} />
       </mesh>
       <mesh position={[0.92, 0.16, 0.18]}>
         <cylinderGeometry args={[0.2, 0.2, 0.22, 6]} />
-        <meshBasicMaterial color={PALETTE.pink} transparent opacity={0.62 * emphasis} />
+        <meshBasicMaterial color={PALETTE.blue} transparent opacity={0.62 * emphasis} />
       </mesh>
       <mesh geometry={cycleTubeGeo}>
         <meshBasicMaterial
-          color={PALETTE.pink}
+          color={PALETTE.blue}
           transparent
           opacity={Math.min(1, 0.88 * emphasis)}
           depthWrite={false}
@@ -811,7 +811,7 @@ function ObjectMemoryLayer({ elapsedRef, hoveredLayer }: SharedAnimProps) {
         <mesh key={`tuple-${i}`} position={[0.74 + i * 0.42, 0.08, -0.78]}>
           <boxGeometry args={[0.32, 0.1, 0.32]} />
           <meshBasicMaterial
-            color={PALETTE.violetSoft}
+            color={PALETTE.blueSoft}
             wireframe
             transparent
             opacity={0.78 * emphasis}
@@ -925,9 +925,9 @@ export function DataStreams({ elapsedRef }: { readonly elapsedRef: { current: nu
 export function AmbientMotes({ elapsedRef }: { readonly elapsedRef: { current: number } }) {
   const groupRef = useRef<Group | null>(null);
 
-  const { cyanGeo, pinkGeo } = useMemo(() => {
-    const cyan: number[] = [];
-    const pink: number[] = [];
+  const { tealGeo, yellowGeo } = useMemo(() => {
+    const teal: number[] = [];
+    const yellow: number[] = [];
     const count = 96;
     for (let i = 0; i < count; i += 1) {
       // Deterministic golden-ratio spiral distribution
@@ -936,14 +936,14 @@ export function AmbientMotes({ elapsedRef }: { readonly elapsedRef: { current: n
       const y = -2.5 + ((i * 53) % 100) / 17.5;
       const x = Math.cos(angle) * radius;
       const z = Math.sin(angle) * radius;
-      if (i % 3 === 0) cyan.push(x, y, z);
-      else pink.push(x, y, z);
+      if (i % 5 === 0) yellow.push(x, y, z);
+      else teal.push(x, y, z);
     }
     const cGeo = new BufferGeometry();
-    cGeo.setAttribute('position', new Float32BufferAttribute(cyan, 3));
+    cGeo.setAttribute('position', new Float32BufferAttribute(teal, 3));
     const pGeo = new BufferGeometry();
-    pGeo.setAttribute('position', new Float32BufferAttribute(pink, 3));
-    return { cyanGeo: cGeo, pinkGeo: pGeo };
+    pGeo.setAttribute('position', new Float32BufferAttribute(yellow, 3));
+    return { tealGeo: cGeo, yellowGeo: pGeo };
   }, []);
 
   useFrame(() => {
@@ -954,9 +954,9 @@ export function AmbientMotes({ elapsedRef }: { readonly elapsedRef: { current: n
 
   return (
     <group ref={groupRef}>
-      <points geometry={cyanGeo}>
+      <points geometry={tealGeo}>
         <pointsMaterial
-          color={PALETTE.cyan}
+          color={PALETTE.teal}
           size={0.055}
           sizeAttenuation
           transparent
@@ -965,9 +965,9 @@ export function AmbientMotes({ elapsedRef }: { readonly elapsedRef: { current: n
           blending={AdditiveBlending}
         />
       </points>
-      <points geometry={pinkGeo}>
+      <points geometry={yellowGeo}>
         <pointsMaterial
-          color={PALETTE.pink}
+          color={PALETTE.yellow}
           size={0.05}
           sizeAttenuation
           transparent

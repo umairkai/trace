@@ -51,20 +51,20 @@ function getTypeColor(type: PythonValueType): string {
   switch (type) {
     case 'int':
     case 'float':
-      return 'text-warn';
+      return 'text-select-soft';
     case 'str':
       return 'text-ok';
     case 'bool':
     case 'function':
-      return 'text-accent-soft';
+      return 'text-select';
     case 'list':
     case 'dict':
     case 'tuple':
     case 'set':
     case 'object':
-      return 'text-mut';
-    default:
       return 'text-ink-muted';
+    default:
+      return 'text-ink-subtle';
   }
 }
 

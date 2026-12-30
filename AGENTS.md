@@ -141,11 +141,16 @@ All execution goes through:
   - When constructing objects with optional properties, conditionally spread them (`...(x !== undefined ? { x } : {})`) rather than passing `x: undefined`.
   - Treat snapshot and trace properties as `readonly` and never mutate trace state in place.
 - **Modular Components**: Keep components focused on one panel or interaction. Prefer composition and typed props over shared mutable singletons or global contexts until state complexity warrants it.
-- **Design Tokens & Visual Restraint**:
-  - Use the semantic Tailwind v4 theme colors defined in `src/index.css` (`canvas`, `surface`, `surface-elevated`, `line`, `ink`, `accent`, `ok`, `warn`, `err`, `mut`).
-  - Use `IBM Plex Sans` for UI chrome and `JetBrains Mono` (with `tabular-nums` for counters/line numbers) for code, values, addresses, and console output.
+- **Design Tokens & Visual Restraint (Deep Focus Theme)**:
+  - Trace uses the **Deep Focus** palette — a calm, deep-ocean scientific workspace defined centrally in `src/index.css` `@theme`:
+    - Surfaces & neutral foundation: `--color-bg` (`#101820`, main background), `--color-editor` (`#141F28`, Monaco editor), `--color-surface` (`#192D38`, visualization surface), `--color-line` (`#304651`, borders & grids), `--color-ink` (`#E5EDF5`, primary text), `--color-ink-muted` (`#91A9B8`, secondary text), `--color-neutral` (`#5B717E`, inactive/visited elements).
+    - Semantic accents: `--color-blue` / `--color-select` (`#5D9CEC`, navigation, selection, secondary interactions), `--color-teal` / `--color-accent` / `--color-ok` (`#64C9B4`, active execution, primary buttons, successful progress), `--color-yellow` / `--color-mut` / `--color-warn` (`#F4C95D`, rare — new variables, mutations, discovery, important intermediate results), `--color-red` / `--color-err` (`#FF686B`, rare — exceptions, errors, critical warnings).
+  - Reserve yellow and red strictly for meaningful events (never as dominant background washes), and pair every state color with labels, borders, or shapes (e.g., dashed tuple/decision nodes, `aria-current="step"`, change tooltips) for accessibility.
+  - Keep WCAG AA contrast across all surfaces (e.g., `#101820` ink on `#64C9B4` primary controls; `#E5EDF5` / `#91A9B8` on `#101820`, `#141F28`, and `#192D38`).
+  - Use `IBM Plex Sans` for UI chrome, `Silkscreen` for the TRACE wordmark and headings, and `JetBrains Mono` (with `tabular-nums` for counters/line numbers) for code, values, addresses, and console output.
   - Keep surfaces flat with 1px hairline borders; avoid decorative gradients or nested rounded cards.
-  - Respect `prefers-reduced-motion` and keep interactive press/color transitions snappy.
+  - Opening 3D scene (`src/components/opening/*`) shares the Deep Focus palette: deep ocean blue, teal, and graphite wireframes/layers with occasional yellow data pulses and rare red diagnostic signals.
+  - Respect `prefers-reduced-motion`, keep interactive press/color transitions snappy, and keep paused states visually calm (no looping glow pulses). The one-shot `discover-flash` animation subtly highlights newly created or mutated variables in yellow.
 - **Curated Examples (`src/engine/samples.ts`)**: 9 Pyodide-verified programs spanning `Loops` (`fizzbuzz.py`), `Recursion` (`factorial.py`, `fibonacci.py`), `References` (`aliasing.py`, `linked_cycle.py`), `Hash Map` (`two_sum.py`), `Sorting` (`insertion_sort.py`), `OOP` (`bank_account.py`), and `Exceptions` (`safe_divide.py`). Keep `focusHint` strings plain English (no markdown backticks).
 - **Keyboard Shortcuts**: Global shortcuts (`Space`, `←`, `→`, `R`) must always ignore events originating inside `.monaco-editor`, inputs, textareas, or selects. `⌘/Ctrl+Enter` triggers Run everywhere; `Escape` cancels an in-flight execution (even while the console input field is focused) or closes open popovers.
 - **Interactive Input**: `ExecutionEngine.submitInput?(inputId, value)` is optional; `MockExecutionEngine` does not implement it. Any new engine must either implement the same input contract or leave it undefined. Keep pending-input prompt/value capture in immutable `ConsoleEntry` fields (`inputPrompt`, `inputValue`, `stream: 'input'`), never as ad-hoc DOM-only state.
@@ -170,6 +175,12 @@ Verify with `curl -sI <url> | grep -i cross-origin` and in the browser console: 
 - **Other static hosts / CDNs / proxies**: Replicate both response headers at the host/CDN/reverse-proxy layer (applying them globally to HTML, JS modules, the worker bundle, WASM, and other assets is simplest and matches Vercel). Do not cache HTML without these headers.
 - **Cross-origin resources under COEP**: Every cross-origin subresource must opt in via CORS or `Cross-Origin-Resource-Policy`. `index.html` loads the Google Fonts stylesheet with `crossorigin="anonymous"` (and font files from `fonts.gstatic.com` via the existing `crossorigin` preconnect) so fonts remain compatible with `require-corp`. Self-host fonts if a stricter deployment blocks them. Any future cross-origin asset (analytics, images, CDN scripts) must send CORS/CORP headers or be self-hosted.
 - **Fallback behavior**: Without isolation, the rest of Trace still runs, but calling Python `input()` raises a `RuntimeError` telling the user that cross-origin isolation with `SharedArrayBuffer` support is required.
+
+---
+
+## Execution limits & compact traces
+
+The Settings menu offers 500, 2,000 and 10,000 steps, persisted in `trace.step-limit`. The engine clamps requests to the hard 10,000-step cap and scales timeouts to 5/10/20 seconds for the presets. TraceLimitError preserves the recorded timeline and reports the stopping line. Compact traces store console entries once at the result level and reconstruct cumulative views in useExecution. The flowchart shows up to 96 ordinary nodes (plus terminal nodes); overflow steps have no active node rather than highlighting an unrelated one. The console retains up to 2,000 entries plus a truncation notice and any terminal error.
 
 ---
 

@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createExecutionEngine, getSampleById } from '../engine';
+import {
+  clampMaxSteps,
+  createExecutionEngine,
+  getSampleById,
+  isStepLimitPreset,
+  resolveTimeoutMsForSteps,
+} from '../engine';
 import type {
   ConsoleEntry,
   ExecutionMode,
@@ -10,9 +16,14 @@ import type {
   InputRequest,
   PlaybackSpeed,
   SampleProgram,
+  StepLimitPreset,
   TraceResult,
   TraceSnapshot,
 } from '../types/execution';
+import {
+  loadStoredStepLimit,
+  saveStoredStepLimit,
+} from '../utils/executionSettings';
 import {
   DEFAULT_FILENAME,
   loadStoredEditorFile,
@@ -52,6 +63,7 @@ export interface UseExecutionState {
   readonly currentSnapshot: TraceSnapshot | null;
   readonly selectedFrameId: string | null;
   readonly playbackSpeed: PlaybackSpeed;
+  readonly maxSteps: StepLimitPreset;
   readonly errorBanner: string | null;
   readonly pendingInput: InputRequest | null;
   readonly liveInputEntries: readonly ConsoleEntry[];
@@ -73,6 +85,7 @@ export interface UseExecutionState {
   readonly markDownloaded: () => void;
   readonly setSelectedFrameId: (frameId: string | null) => void;
   readonly setPlaybackSpeed: (speed: PlaybackSpeed) => void;
+  readonly setMaxSteps: (limit: StepLimitPreset) => void;
   readonly run: () => Promise<void>;
   readonly runFunction: () => Promise<void>;
   readonly submitInput: (value: string) => void;
@@ -131,6 +144,7 @@ export function useExecution(): UseExecutionState {
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
   const [selectedFrameId, setSelectedFrameId] = useState<string | null>(null);
   const [playbackSpeed, setPlaybackSpeed] = useState<PlaybackSpeed>(1);
+  const [maxSteps, setMaxStepsState] = useState<StepLimitPreset>(() => loadStoredStepLimit());
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [consoleClearedAtStep, setConsoleClearedAtStep] = useState<number>(-1);
   const [pendingInput, setPendingInput] = useState<InputRequest | null>(null);
@@ -151,15 +165,67 @@ export function useExecution(): UseExecutionState {
     return trace.snapshots[currentStepIndex] ?? trace.snapshots[0] ?? null;
   }, [trace, currentStepIndex]);
 
+  const compactTraceIndex = useMemo(() => {
+    if (!trace?.compactSnapshots) return null;
+    const lineFirstStep = new Map<number, number>();
+    const nodeFirstStep = new Map<string, number>();
+    const edgeFirstStep = new Map<string, number>();
+    if (trace.flowchart.nodes.some((node) => node.id === 'start')) {
+      nodeFirstStep.set('start', 0);
+    }
+    for (const snap of trace.snapshots) {
+      if (!lineFirstStep.has(snap.line)) {
+        lineFirstStep.set(snap.line, snap.index);
+      }
+      if (snap.activeNodeId && !nodeFirstStep.has(snap.activeNodeId)) {
+        nodeFirstStep.set(snap.activeNodeId, snap.index);
+      }
+      if (snap.activeEdgeId && !edgeFirstStep.has(snap.activeEdgeId)) {
+        edgeFirstStep.set(snap.activeEdgeId, snap.index);
+      }
+    }
+    return {
+      lines: Array.from(lineFirstStep.entries()),
+      nodes: Array.from(nodeFirstStep.entries()),
+      edges: Array.from(edgeFirstStep.entries()),
+      consoleEntries: trace.consoleEntries ?? [],
+    };
+  }, [trace]);
+
   const currentSnapshot = useMemo<TraceSnapshot | null>(() => {
     if (!rawSnapshot) return null;
+    if (compactTraceIndex) {
+      const step = rawSnapshot.index;
+      const executedLines: number[] = [];
+      for (const [line, firstStep] of compactTraceIndex.lines) {
+        if (firstStep <= step) executedLines.push(line);
+      }
+      const visitedNodeIds: string[] = [];
+      for (const [id, firstStep] of compactTraceIndex.nodes) {
+        if (firstStep <= step) visitedNodeIds.push(id);
+      }
+      const visitedEdgeIds: string[] = [];
+      for (const [id, firstStep] of compactTraceIndex.edges) {
+        if (firstStep <= step) visitedEdgeIds.push(id);
+      }
+      const consoleEntries = compactTraceIndex.consoleEntries.filter(
+        (entry) => entry.stepIndex <= step && entry.stepIndex > consoleClearedAtStep,
+      );
+      return {
+        ...rawSnapshot,
+        executedLines,
+        visitedNodeIds,
+        visitedEdgeIds,
+        consoleEntries,
+      };
+    }
     if (consoleClearedAtStep < 0) return rawSnapshot;
     const filtered = rawSnapshot.consoleEntries.filter(
       (entry) => entry.stepIndex > consoleClearedAtStep,
     );
     if (filtered.length === rawSnapshot.consoleEntries.length) return rawSnapshot;
     return { ...rawSnapshot, consoleEntries: filtered };
-  }, [rawSnapshot, consoleClearedAtStep]);
+  }, [rawSnapshot, compactTraceIndex, consoleClearedAtStep]);
 
   const matchesSample = sample !== null && code === sample.code;
   const isDirty = sample !== null ? code !== sample.code : code.length > 0;
@@ -309,9 +375,12 @@ export function useExecution(): UseExecutionState {
         if (controller.signal.aborted || runSeq !== runSequenceRef.current) return;
 
         setLoadingPhase('executing');
+        const safeMaxSteps = clampMaxSteps(maxSteps);
         const result = await engine.execute(sourceCode, {
           programId,
           filename: targetFilename,
+          maxSteps: safeMaxSteps,
+          timeoutMs: resolveTimeoutMsForSteps(safeMaxSteps),
           signal: controller.signal,
           ...(functionCall !== undefined ? { functionCall } : {}),
           onInputRequest: (request) => {
@@ -354,7 +423,7 @@ export function useExecution(): UseExecutionState {
         }
       }
     },
-    [],
+    [maxSteps],
   );
 
   useEffect(() => {
@@ -385,6 +454,12 @@ export function useExecution(): UseExecutionState {
 
   const setCode = useCallback((nextCode: string) => {
     setCodeState(nextCode);
+  }, []);
+
+  const setMaxSteps = useCallback((nextLimit: StepLimitPreset) => {
+    if (!isStepLimitPreset(nextLimit)) return;
+    setMaxStepsState(nextLimit);
+    saveStoredStepLimit(nextLimit);
   }, []);
 
   const setRunMode = useCallback((mode: ExecutionMode) => {
@@ -678,6 +753,7 @@ export function useExecution(): UseExecutionState {
     currentSnapshot,
     selectedFrameId,
     playbackSpeed,
+    maxSteps,
     errorBanner,
     pendingInput,
     liveInputEntries,
@@ -699,6 +775,7 @@ export function useExecution(): UseExecutionState {
     markDownloaded,
     setSelectedFrameId,
     setPlaybackSpeed,
+    setMaxSteps,
     run,
     runFunction,
     submitInput,

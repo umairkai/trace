@@ -17,6 +17,14 @@ export { MockExecutionEngine } from './mockEngine';
 export { PyodideExecutionEngine } from './pyodideEngine';
 export type { ExecutionEngine, ExecutionOptions, TraceResult } from './ExecutionEngine';
 export {
+  DEFAULT_MAX_STEPS,
+  MAX_STEPS_HARD_LIMIT,
+  STEP_LIMIT_PRESETS,
+  clampMaxSteps,
+  isStepLimitPreset,
+  resolveTimeoutMsForSteps,
+} from './executionLimits';
+export {
   SAMPLE_PROGRAMS,
   SAMPLE_CATEGORY_ORDER,
   DEFAULT_SAMPLE_ID,

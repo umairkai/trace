@@ -21,13 +21,13 @@ export function IconButton({
 
   const variantClasses =
     variant === 'primary'
-      ? 'bg-accent text-insomnia hover:bg-accent-soft border border-accent/40 font-medium'
+      ? 'bg-accent text-bg hover:bg-accent-soft border border-accent/40 font-medium'
       : variant === 'subtle'
         ? active
-          ? 'bg-accent-dim/80 text-accent-soft border border-accent/40'
+          ? 'bg-select-dim text-select-soft border border-select/40'
           : 'bg-surface-elevated text-ink-muted hover:text-ink hover:bg-surface-hover border border-line'
         : active
-          ? 'bg-accent-dim/70 text-accent-soft border border-transparent'
+          ? 'bg-select-dim text-select-soft border border-transparent'
           : 'text-ink-muted hover:text-ink hover:bg-surface-hover border border-transparent';
 
   return (

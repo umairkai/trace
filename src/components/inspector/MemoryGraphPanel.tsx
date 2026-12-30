@@ -371,7 +371,7 @@ export function MemoryGraphPanel({
         connectedNodes.add(item.nodeId);
         connectedNodes.add(targetNodeId);
       }
-      const color = isActiveChange ? '#8ae9ea' : isAliased ? '#b08ce6' : '#8a6db7';
+      const color = isActiveChange ? '#F4C95D' : isAliased ? '#5D9CEC' : '#5B717E';
 
       rawEdges.push({
         id: `edge-${item.nodeId}-${refId}`,
@@ -403,7 +403,7 @@ export function MemoryGraphPanel({
           connectedNodes.add(sourceNodeId);
           connectedNodes.add(targetNodeId);
         }
-        const color = entry.changed ? '#8ae9ea' : isCycle ? '#f381eb' : '#b08ce6';
+        const color = entry.changed ? '#F4C95D' : isCycle ? '#5D9CEC' : '#5B717E';
 
         rawEdges.push({
           id: `edge-${objId}-${entry.key}-${entry.refId}`,

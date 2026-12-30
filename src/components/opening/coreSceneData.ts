@@ -10,22 +10,22 @@ export interface LayerSpec {
 }
 
 export const PALETTE = {
-  bg: '#04011e',
-  gridMinor: '#3e1e86',
-  gridMajor: '#8f4ef5',
-  gridPulse: '#d94ddb',
-  cagePrimary: '#a682ff',
-  cageDetail: '#7c53dc',
-  cageCorner: '#f6ebff',
-  cageGlass: '#1e0685',
-  pink: '#ff6ae6',
-  pinkSoft: '#ffc4f7',
-  strawberry: '#e62662',
-  violet: '#9d6dff',
-  violetSoft: '#d5c0ff',
-  cyan: '#6ff2f8',
-  cyanHot: '#d9feff',
-  white: '#f8efff',
+  bg: '#0c141c',
+  gridMinor: '#213440',
+  gridMajor: '#3e5e70',
+  gridPulse: '#64c9b4',
+  cagePrimary: '#5d9cec',
+  cageDetail: '#3a5464',
+  cageCorner: '#e5edf5',
+  cageGlass: '#14232e',
+  teal: '#64c9b4',
+  tealHot: '#c4efe5',
+  blue: '#5d9cec',
+  blueSoft: '#9ac5f4',
+  graphite: '#5b717e',
+  yellow: '#f4c95d',
+  red: '#ff686b',
+  white: '#e5edf5',
 } as const;
 
 export const CUBE_HALF = 2.42;
@@ -38,32 +38,32 @@ export const LAYERS: readonly LayerSpec[] = [
     indexLabel: '01',
     label: 'Object memory',
     targetY: -1.62,
-    color: PALETTE.cyan,
-    accent: PALETTE.cyanHot,
+    color: PALETTE.teal,
+    accent: PALETTE.tealHot,
   },
   {
     id: 'stack',
     indexLabel: '02',
     label: 'Call stack',
     targetY: -0.54,
-    color: PALETTE.violet,
-    accent: PALETTE.violetSoft,
+    color: PALETTE.blue,
+    accent: PALETTE.blueSoft,
   },
   {
     id: 'ast',
     indexLabel: '03',
     label: 'Expression tree',
     targetY: 0.56,
-    color: PALETTE.strawberry,
-    accent: PALETTE.pink,
+    color: PALETTE.graphite,
+    accent: PALETTE.yellow,
   },
   {
     id: 'source',
     indexLabel: '04',
     label: 'Source code',
     targetY: 1.64,
-    color: PALETTE.pink,
-    accent: PALETTE.pinkSoft,
+    color: PALETTE.blueSoft,
+    accent: PALETTE.teal,
   },
 ] as const;
 
@@ -123,14 +123,14 @@ export interface CodeBarSpec {
 }
 
 export const SOURCE_CODE_BARS: readonly CodeBarSpec[] = [
-  { row: 0, indent: 0, segments: [{ width: 0.36, color: PALETTE.pink }, { width: 0.72, color: PALETTE.cyan }, { width: 0.3, color: PALETTE.violetSoft }] },
-  { row: 1, indent: 1, segments: [{ width: 0.24, color: PALETTE.pink }, { width: 0.58, color: PALETTE.violetSoft }, { width: 0.26, color: PALETTE.cyan }] },
-  { row: 2, indent: 2, segments: [{ width: 0.44, color: PALETTE.pink }, { width: 0.28, color: PALETTE.cyan }] },
-  { row: 3, indent: 1, segments: [{ width: 0.34, color: PALETTE.violetSoft }, { width: 0.88, color: PALETTE.pinkSoft }] },
-  { row: 4, indent: 1, segments: [{ width: 0.42, color: PALETTE.cyan }, { width: 0.52, color: PALETTE.violetSoft }] },
-  { row: 5, indent: 1, segments: [{ width: 0.44, color: PALETTE.pink }, { width: 0.48, color: PALETTE.violetSoft }] },
-  { row: 6, indent: 0, segments: [{ width: 0.56, color: PALETTE.violetSoft }, { width: 0.38, color: PALETTE.cyan }] },
-  { row: 7, indent: 0, segments: [{ width: 0.38, color: PALETTE.pink }, { width: 0.94, color: PALETTE.cyan }] },
+  { row: 0, indent: 0, segments: [{ width: 0.36, color: PALETTE.blue }, { width: 0.72, color: PALETTE.teal }, { width: 0.3, color: PALETTE.graphite }] },
+  { row: 1, indent: 1, segments: [{ width: 0.24, color: PALETTE.blue }, { width: 0.58, color: PALETTE.blueSoft }, { width: 0.26, color: PALETTE.teal }] },
+  { row: 2, indent: 2, segments: [{ width: 0.44, color: PALETTE.teal }, { width: 0.28, color: PALETTE.blueSoft }] },
+  { row: 3, indent: 1, segments: [{ width: 0.34, color: PALETTE.blueSoft }, { width: 0.88, color: PALETTE.yellow }] },
+  { row: 4, indent: 1, segments: [{ width: 0.42, color: PALETTE.teal }, { width: 0.52, color: PALETTE.graphite }] },
+  { row: 5, indent: 1, segments: [{ width: 0.44, color: PALETTE.blue }, { width: 0.48, color: PALETTE.blueSoft }] },
+  { row: 6, indent: 0, segments: [{ width: 0.56, color: PALETTE.graphite }, { width: 0.38, color: PALETTE.teal }] },
+  { row: 7, indent: 0, segments: [{ width: 0.38, color: PALETTE.blue }, { width: 0.94, color: PALETTE.teal }] },
 ];
 
 export interface ConduitSpec {
@@ -143,10 +143,10 @@ export interface ConduitSpec {
 }
 
 export const DATA_CONDUITS: readonly ConduitSpec[] = [
-  // Source code cursor -> Expression tree root
+  // Source code cursor -> Expression tree root (calm active teal)
   {
     id: 'src-ast',
-    color: PALETTE.pink,
+    color: PALETTE.teal,
     points: [
       [-0.78, 1.62, -0.35],
       [-0.54, 1.24, -0.45],
@@ -156,37 +156,37 @@ export const DATA_CONDUITS: readonly ConduitSpec[] = [
     phase: 0.0,
     direction: 1,
   },
-  // Expression tree -> Call stack active frame
+  // Expression tree -> Call stack active frame (rare red diagnostic signal)
   {
     id: 'ast-stack',
-    color: PALETTE.strawberry,
+    color: PALETTE.red,
     points: [
       [0.86, 0.56, 0.25],
       [0.98, 0.08, 0.14],
       [0.62, -0.22, -0.05],
     ],
-    speed: 0.38,
+    speed: 0.32,
     phase: 0.28,
     direction: 1,
   },
-  // Expression tree left branch -> Object memory
+  // Expression tree left branch -> Object memory (occasional yellow data pulse)
   {
     id: 'ast-mem',
-    color: PALETTE.cyan,
+    color: PALETTE.yellow,
     points: [
       [-0.96, 0.56, 0.68],
       [-1.18, -0.35, 0.92],
       [-1.08, -1.05, 0.85],
       [-0.74, -1.56, 0.54],
     ],
-    speed: 0.31,
+    speed: 0.29,
     phase: 0.55,
     direction: 1,
   },
-  // Call stack -> Object memory heap cells
+  // Call stack -> Object memory heap cells (calm teal)
   {
     id: 'stack-mem',
-    color: PALETTE.cyan,
+    color: PALETTE.teal,
     points: [
       [-0.18, -0.56, -0.58],
       [-0.36, -0.98, -0.78],
@@ -197,10 +197,10 @@ export const DATA_CONDUITS: readonly ConduitSpec[] = [
     phase: 0.14,
     direction: 1,
   },
-  // Object memory -> Source code feedback column (return/state channel)
+  // Object memory -> Source code feedback column (deep ocean blue)
   {
     id: 'mem-src-return',
-    color: PALETTE.violet,
+    color: PALETTE.blue,
     points: [
       [1.18, -1.58, -0.82],
       [1.46, -0.5, -1.16],
@@ -211,10 +211,10 @@ export const DATA_CONDUITS: readonly ConduitSpec[] = [
     phase: 0.72,
     direction: 1,
   },
-  // Source code -> Memory direct cyan rail
+  // Source code -> Memory direct teal rail
   {
     id: 'src-mem-rail',
-    color: PALETTE.cyan,
+    color: PALETTE.teal,
     points: [
       [-1.16, 1.62, 0.94],
       [-1.42, 0.54, 1.24],

@@ -7,6 +7,12 @@ import type {
   TraceResult,
 } from '../types/execution';
 import {
+  DEFAULT_MAX_STEPS,
+  MAX_STEPS_HARD_LIMIT,
+  clampMaxSteps,
+  resolveTimeoutMsForSteps,
+} from './executionLimits';
+import {
   INPUT_CONTROL_INTS,
   INPUT_HEADER_BYTES,
   INPUT_MAX_BYTES,
@@ -14,7 +20,7 @@ import {
 } from './inputProtocol';
 import type { WorkerRequest, WorkerResponse } from './pyodideWorker';
 
-export const DEFAULT_MAX_STEPS = 500;
+export { DEFAULT_MAX_STEPS, MAX_STEPS_HARD_LIMIT };
 export const DEFAULT_TIMEOUT_MS = 5000;
 /** Extra grace period before force-terminating a blocked Web Worker */
 const HARD_TIMEOUT_BUFFER_MS = 1200;
@@ -374,8 +380,14 @@ export class PyodideExecutionEngine implements ExecutionEngine {
     const startedAt = performance.now();
     const programId = options?.programId ?? 'main';
     const filename = options?.filename ?? (programId.endsWith('.py') ? programId : `${programId}.py`);
-    const maxSteps = options?.maxSteps ?? this.config.defaultMaxSteps ?? DEFAULT_MAX_STEPS;
-    const timeoutMs = options?.timeoutMs ?? this.config.defaultTimeoutMs ?? DEFAULT_TIMEOUT_MS;
+    const maxSteps = clampMaxSteps(
+      options?.maxSteps,
+      this.config.defaultMaxSteps ?? DEFAULT_MAX_STEPS,
+    );
+    const timeoutMs =
+      options?.timeoutMs ??
+      this.config.defaultTimeoutMs ??
+      resolveTimeoutMsForSteps(maxSteps, DEFAULT_TIMEOUT_MS);
     const signal = options?.signal;
     const onInputRequest = options?.onInputRequest;
 

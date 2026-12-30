@@ -9,11 +9,12 @@ Trace is a browser-based Python execution visualizer that makes program executio
 - Write, rename, import, and download Python files.
 - Execute Python in a dedicated Web Worker using Pyodide.
 - Step through code or control playback with an interactive timeline.
+- Choose a saved execution limit of 500, 2,000, or 10,000 steps in Settings.
 - Explore variables, object references, mutations, call stacks, control flow, and expression evaluation.
 - Provide interactive console input with Python's `input()`.
 - Run complete programs or individual functions with Python-literal arguments.
 - Explore curated examples for loops, recursion, sorting, references, and object-oriented programming.
-- Enter an immersive, retro-futuristic computational workspace.
+- Enter an immersive, retro-futuristic computational workspace with the Deep Focus theme.
 
 ## Getting started
 
@@ -46,7 +47,7 @@ Deploy the `dist` folder to a static host. Vercel configuration is included. Int
 
 ## Limitations
 
-Trace focuses on learning and small programs. Execution time and trace size are bounded, third-party Python packages are not installed automatically, and asynchronous functions cannot be invoked through Run Function mode.
+Trace focuses on learning and small programs. Execution time and trace size are bounded, with a hard cap of 10,000 execution steps. Recorded steps remain available after the limit is reached. The flowchart shows up to 96 regular nodes; overflow steps remain navigable in the timeline without highlighting an unrelated node. Third-party Python packages are not installed automatically, and asynchronous functions cannot be invoked through Run Function mode.
 
 ## Architecture
 

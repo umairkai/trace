@@ -4,7 +4,7 @@
   z-index: 60;
   overflow: hidden;
   isolation: isolate;
-  background: #04011e;
+  background: #0c141c;
   transition: opacity 720ms var(--ease-out);
 }
 
@@ -52,9 +52,9 @@
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 64% 48%, #21077e38 0%, transparent 56%),
-    linear-gradient(90deg, #04011ee8 0%, #04011eaa 30%, #04011e22 58%, transparent 100%),
-    radial-gradient(ellipse at center, transparent 54%, #020012cc 100%);
+    radial-gradient(ellipse at 64% 48%, rgba(25, 45, 56, 0.42) 0%, transparent 56%),
+    linear-gradient(90deg, rgba(12, 20, 28, 0.92) 0%, rgba(12, 20, 28, 0.68) 32%, rgba(12, 20, 28, 0.16) 58%, transparent 100%),
+    radial-gradient(ellipse at center, transparent 54%, rgba(8, 14, 20, 0.82) 100%);
 }
 
 /* Subtle CRT scanlines */
@@ -66,9 +66,9 @@
   pointer-events: none;
   background: repeating-linear-gradient(
     transparent 0 2px,
-    rgba(3, 0, 18, 0.28) 2px 3px
+    rgba(10, 18, 24, 0.24) 2px 3px
   );
-  opacity: 0.48;
+  opacity: 0.34;
 }
 
 /* Scientific instrument registration corners */
@@ -84,7 +84,7 @@
   position: absolute;
   width: 14px;
   height: 14px;
-  border-color: rgba(166, 130, 255, 0.46);
+  border-color: rgba(93, 156, 236, 0.42);
   border-style: solid;
   border-width: 0;
 }
@@ -129,7 +129,7 @@
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.08em;
-  color: rgba(213, 192, 255, 0.68);
+  color: rgba(145, 169, 184, 0.82);
   pointer-events: none;
   opacity: 0;
   transition: opacity 420ms var(--ease-out);
@@ -142,8 +142,8 @@
 .telemetry-dot {
   width: 6px;
   height: 6px;
-  background: #6ff2f8;
-  box-shadow: 0 0 8px rgba(111, 242, 248, 0.8);
+  background: var(--color-teal);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-teal) 72%, transparent);
 }
 
 /* Foreground typographic lockup */
@@ -174,11 +174,11 @@
   font-size: clamp(46px, 6.4vw, 88px);
   line-height: 0.94;
   letter-spacing: -0.02em;
-  color: #f8efff;
+  color: var(--color-ink);
   text-shadow:
-    -2px 0 0 rgba(111, 242, 248, 0.45),
-    2px 0 0 rgba(255, 106, 230, 0.52),
-    0 0 32px rgba(217, 77, 219, 0.28);
+    -1px 0 0 rgba(93, 156, 236, 0.28),
+    1px 0 0 rgba(100, 201, 180, 0.3),
+    0 0 28px rgba(100, 201, 180, 0.14);
 }
 
 .opening-tagline {
@@ -187,7 +187,7 @@
   font-size: clamp(14px, 1.35vw, 19px);
   line-height: 1.4;
   letter-spacing: -0.02em;
-  color: rgba(255, 208, 248, 0.92);
+  color: rgba(154, 197, 244, 0.92);
 }
 
 .trace-button.opening-initialize {
@@ -198,18 +198,18 @@
   min-height: 48px;
   margin-top: 30px;
   padding: 0 18px;
-  border: 1px solid rgba(217, 77, 219, 0.85);
+  border: 1px solid rgba(100, 201, 180, 0.72);
   border-radius: 2px;
-  background: rgba(34, 8, 60, 0.72);
-  color: #fbeaff;
+  background: rgba(20, 31, 40, 0.78);
+  color: var(--color-ink);
   font-family: var(--font-mono);
   font-size: 13.5px;
   font-weight: 500;
   letter-spacing: 0.01em;
   backdrop-filter: blur(6px);
   box-shadow:
-    inset 3px 0 0 #ff6ae6,
-    0 0 24px rgba(217, 77, 219, 0.2);
+    inset 3px 0 0 var(--color-teal),
+    0 0 22px rgba(100, 201, 180, 0.14);
   transition:
     background-color 150ms ease,
     border-color 150ms ease,
@@ -219,9 +219,9 @@
 
 @media (hover: hover) and (pointer: fine) {
   .trace-button.opening-initialize:hover {
-    background: rgba(88, 20, 102, 0.86);
-    border-color: #ff98ef;
-    color: #ffffff;
+    background: rgba(25, 45, 56, 0.92);
+    border-color: var(--color-teal-soft);
+    color: var(--color-ink);
   }
 }
 
@@ -260,7 +260,7 @@
   padding: 4px 2px;
   background: transparent;
   border: 0;
-  color: rgba(198, 182, 217, 0.68);
+  color: rgba(145, 169, 184, 0.78);
   font-family: var(--font-mono);
   font-size: 11px;
   cursor: pointer;
@@ -270,7 +270,7 @@
 .opening-layer-item:hover,
 .opening-layer-item:focus-visible,
 .opening-layer-item[data-active="true"] {
-  color: #f8efff;
+  color: var(--color-ink);
 }
 
 .layer-swatch {
@@ -307,17 +307,17 @@
   height: 34px;
   min-height: 34px;
   padding: 0;
-  border: 1px solid rgba(124, 83, 220, 0.45);
+  border: 1px solid rgba(70, 98, 112, 0.65);
   border-radius: 2px;
-  background: rgba(8, 3, 36, 0.72);
-  color: rgba(213, 192, 255, 0.85);
+  background: rgba(16, 24, 32, 0.78);
+  color: rgba(145, 169, 184, 0.9);
   backdrop-filter: blur(4px);
 }
 
 .trace-button.opening-ctrl-btn:hover {
-  border-color: rgba(255, 106, 230, 0.75);
-  background: rgba(45, 14, 72, 0.82);
-  color: #ffffff;
+  border-color: rgba(93, 156, 236, 0.8);
+  background: rgba(25, 45, 56, 0.9);
+  color: var(--color-ink);
 }
 
 /* Dive-into-core exit transition: hold visibility during camera fly-in, then dissolve */
@@ -354,9 +354,9 @@
 
   .opening-scrim {
     background:
-      radial-gradient(ellipse at 50% 42%, #21077e38 0%, transparent 56%),
-      linear-gradient(0deg, #04011ef2 0%, #04011ecc 28%, #04011e18 58%, transparent 100%),
-      radial-gradient(ellipse at center, transparent 52%, #020012cc 100%);
+      radial-gradient(ellipse at 50% 42%, rgba(25, 45, 56, 0.42) 0%, transparent 56%),
+      linear-gradient(0deg, rgba(12, 20, 28, 0.95) 0%, rgba(12, 20, 28, 0.8) 28%, rgba(12, 20, 28, 0.14) 58%, transparent 100%),
+      radial-gradient(ellipse at center, transparent 52%, rgba(8, 14, 20, 0.82) 100%);
   }
 
   .opening-telemetry {

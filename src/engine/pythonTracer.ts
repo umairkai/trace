@@ -45,7 +45,8 @@ _MAX_REPR_DEPTH = 3
 _MAX_COLLECTION_PREVIEW = 12
 _MAX_HEAP_ENTRIES = 24
 _MAX_HEAP_OBJECTS = 28
-_MAX_FLOW_NODES = 26
+_MAX_FLOW_NODES = 96
+_MAX_CONSOLE_ENTRIES = 2000
 
 
 class _TraceAbort(BaseException):
@@ -2064,7 +2065,7 @@ def _trace_user_code(
 ):
     started_at = time.monotonic()
     deadline = started_at + (max(100, int(timeout_ms)) / 1000.0)
-    max_steps = max(1, min(int(max_steps), 2000))
+    max_steps = max(1, min(int(max_steps), 10000))
     input_wait_total = [0.0]
 
     def active_elapsed_ms():
@@ -2174,9 +2175,7 @@ def _trace_user_code(
     # State for trace capture
     snapshots = []
     console_entries = []
-    executed_lines = set()
-    visited_nodes = {"start"}
-    visited_edges = set()
+    console_truncated = [False]
 
     flow_nodes = [
         {"id": "start", "kind": "start", "label": "Start", "detail": filename, "line": 1},
@@ -2185,6 +2184,7 @@ def _trace_user_code(
     flow_edges = []
     flow_edge_map = {}  # (src, dst) -> edge_id
     last_node_id = "start"
+    prev_step_mapped = True
 
     frame_uids = {}      # id(frame) -> logical uid string
     frame_counter = 0
@@ -2218,8 +2218,8 @@ def _trace_user_code(
         obj_keepalive[oid] = obj
         return (ref_id, hex_addr)
 
-    def ensure_flow_node(func_name, lineno, event, exc_type=None, exc_origin_line=None):
-        nonlocal last_node_id
+    def ensure_flow_node(func_name, lineno, event, exc_type=None, exc_origin_line=None, allow_overflow=False):
+        nonlocal last_node_id, prev_step_mapped
         if event == "exception" and exc_type is not None:
             origin = exc_origin_line if exc_origin_line is not None else lineno
             key = ("__err__", origin, exc_type)
@@ -2229,9 +2229,10 @@ def _trace_user_code(
         existing = flow_node_map.get(key)
         if existing is not None:
             node_id = existing
-        elif len(flow_nodes) >= _MAX_FLOW_NODES:
-            # Map overflow lines back to the last existing node to keep the graph readable
-            node_id = last_node_id
+        elif not allow_overflow and len(flow_nodes) >= _MAX_FLOW_NODES:
+            # Never alias unmapped overflow lines onto an unrelated existing node.
+            prev_step_mapped = False
+            return None, None
         else:
             meta = line_meta.get(lineno)
             if event == "exception" and exc_type is not None:
@@ -2263,7 +2264,7 @@ def _trace_user_code(
             })
 
         edge_id = None
-        if node_id != last_node_id:
+        if prev_step_mapped and node_id != last_node_id:
             edge_key = (last_node_id, node_id)
             existing_edge = flow_edge_map.get(edge_key)
             if existing_edge is not None:
@@ -2284,10 +2285,9 @@ def _trace_user_code(
                     edge_obj["label"] = "raise"
                 flow_edge_map[edge_key] = edge_id
                 flow_edges.append(edge_obj)
-            visited_edges.add(edge_id)
 
-        visited_nodes.add(node_id)
         last_node_id = node_id
+        prev_step_mapped = True
         return node_id, edge_id
 
     def build_vars(mapping, prev_map, heap_queue, owner_labels, is_return_frame=False):
@@ -2332,6 +2332,18 @@ def _trace_user_code(
 
     def on_console_line(stream_name, text):
         step_idx = max(0, len(snapshots))
+        if len(console_entries) >= _MAX_CONSOLE_ENTRIES:
+            if not console_truncated[0]:
+                console_truncated[0] = True
+                console_entries.append({
+                    "id": f"log-{len(console_entries)}",
+                    "stepIndex": step_idx,
+                    "stream": "system",
+                    "text": f"Console output truncated after {_MAX_CONSOLE_ENTRIES:,} entries to keep memory bounded.",
+                    "line": int(active_line_ref[0]),
+                    "timestampLabel": make_timestamp(),
+                })
+            return
         console_entries.append({
             "id": f"log-{len(console_entries)}",
             "stepIndex": step_idx,
@@ -2561,7 +2573,6 @@ def _trace_user_code(
         nonlocal prev_globals
         lineno = int(frame.f_lineno or 1) if frame is not None else int(active_line_ref[0])
         active_line_ref[0] = lineno
-        executed_lines.add(lineno)
 
         # Collect call stack bottom-to-top containing only user frames
         user_stack = []
@@ -2641,11 +2652,11 @@ def _trace_user_code(
             "callStack": call_stack,
             "globals": globals_list,
             "heap": heap_list,
-            "activeNodeId": active_node_id,
-            "visitedNodeIds": list(visited_nodes),
-            "visitedEdgeIds": list(visited_edges),
-            "executedLines": sorted(executed_lines),
-            "consoleEntries": [dict(c) for c in console_entries],
+            "activeNodeId": active_node_id if active_node_id is not None else "",
+            "visitedNodeIds": [],
+            "visitedEdgeIds": [],
+            "executedLines": [],
+            "consoleEntries": [],
         }
         if active_edge_id is not None:
             snap["activeEdgeId"] = active_edge_id
@@ -2668,7 +2679,7 @@ def _trace_user_code(
         if len(snapshots) >= max_steps:
             abort_exception = _TraceAbort(
                 "TraceLimitError",
-                f"Execution stopped after reaching the maximum limit of {max_steps} steps.",
+                f"Execution stopped after reaching the configured limit of {max_steps:,} steps on line {lineno}.",
                 lineno,
             )
             raise abort_exception
@@ -2780,6 +2791,7 @@ def _trace_user_code(
         prompt_text = "" if prompt is None else str(prompt)
         stdout_cap.flush()
         step_idx = max(0, len(snapshots))
+        record_entry = len(console_entries) < _MAX_CONSOLE_ENTRIES
         entry = {
             "id": f"log-{len(console_entries)}",
             "stepIndex": step_idx,
@@ -2788,10 +2800,21 @@ def _trace_user_code(
             "line": int(active_line_ref[0]),
             "timestampLabel": make_timestamp(),
         }
-        console_entries.append(entry)
+        if record_entry:
+            console_entries.append(entry)
+        elif not console_truncated[0]:
+            console_truncated[0] = True
+            console_entries.append({
+                "id": f"log-{len(console_entries)}",
+                "stepIndex": step_idx,
+                "stream": "system",
+                "text": f"Console output truncated after {_MAX_CONSOLE_ENTRIES:,} entries to keep memory bounded.",
+                "line": int(active_line_ref[0]),
+                "timestampLabel": make_timestamp(),
+            })
         bridge = globals().get("__trace_input_bridge__")
         if bridge is None:
-            if console_entries and console_entries[-1] is entry:
+            if record_entry and console_entries and console_entries[-1] is entry:
                 console_entries.pop()
             raise RuntimeError(
                 "Interactive input() is unavailable because the input bridge is not initialized."
@@ -2800,7 +2823,7 @@ def _trace_user_code(
         try:
             raw_value = bridge(prompt_text, int(active_line_ref[0]))
         except BaseException as bridge_exc:
-            if console_entries and console_entries[-1] is entry:
+            if record_entry and console_entries and console_entries[-1] is entry:
                 console_entries.pop()
             raise RuntimeError(
                 f"Interactive input() could not be completed: {bridge_exc}"
@@ -2810,9 +2833,10 @@ def _trace_user_code(
             input_wait_total[0] += waited
             deadline += waited
         value = raw_value if isinstance(raw_value, str) else str(raw_value)
-        entry["text"] = prompt_text + value
-        entry["inputPrompt"] = prompt_text
-        entry["inputValue"] = value
+        if record_entry:
+            entry["text"] = prompt_text + value
+            entry["inputPrompt"] = prompt_text
+            entry["inputValue"] = value
         return value
 
     user_globals = {
@@ -3009,13 +3033,13 @@ def _trace_user_code(
         console_entries.append(err_entry)
 
         err_line = final_error["line"]
-        executed_lines.add(err_line)
         err_node_id, err_edge_id = ensure_flow_node(
             "__err__",
             err_line,
             "exception",
             final_error["type"],
             err_line,
+            allow_overflow=True,
         )
 
         last_snap = snapshots[-1] if snapshots else None
@@ -3047,11 +3071,11 @@ def _trace_user_code(
             "callStack": term_call_stack,
             "globals": last_snap["globals"] if last_snap else [],
             "heap": last_snap["heap"] if last_snap else [],
-            "activeNodeId": err_node_id,
-            "visitedNodeIds": list(visited_nodes),
-            "visitedEdgeIds": list(visited_edges),
-            "executedLines": sorted(executed_lines),
-            "consoleEntries": [dict(c) for c in console_entries],
+            "activeNodeId": err_node_id if err_node_id is not None else "",
+            "visitedNodeIds": [],
+            "visitedEdgeIds": [],
+            "executedLines": [],
+            "consoleEntries": [],
             "error": final_error,
         }
         if err_edge_id is not None:
@@ -3065,7 +3089,6 @@ def _trace_user_code(
     else:
         # Build clean final globals snapshot reflecting final line & flushed stdout
         end_line = int(active_line_ref[0])
-        executed_lines.add(end_line)
         end_node_id = "end"
         flow_nodes.append({
             "id": end_node_id,
@@ -3075,15 +3098,13 @@ def _trace_user_code(
             "line": end_line,
         })
         end_edge_id = None
-        if last_node_id != end_node_id:
+        if prev_step_mapped and last_node_id != end_node_id:
             end_edge_id = f"e-{len(flow_edges)}"
             flow_edges.append({
                 "id": end_edge_id,
                 "source": last_node_id,
                 "target": end_node_id,
             })
-            visited_edges.add(end_edge_id)
-        visited_nodes.add(end_node_id)
 
         heap_queue = []
         owner_labels = {}
@@ -3116,10 +3137,10 @@ def _trace_user_code(
             "globals": final_globals,
             "heap": final_heap,
             "activeNodeId": end_node_id,
-            "visitedNodeIds": list(visited_nodes),
-            "visitedEdgeIds": list(visited_edges),
-            "executedLines": sorted(executed_lines),
-            "consoleEntries": [dict(c) for c in console_entries],
+            "visitedNodeIds": [],
+            "visitedEdgeIds": [],
+            "executedLines": [],
+            "consoleEntries": [],
         }
         if end_edge_id is not None:
             done_snap["activeEdgeId"] = end_edge_id
@@ -3136,6 +3157,8 @@ def _trace_user_code(
         "durationMs": active_elapsed_ms(),
         "flowchart": flowchart,
         "snapshots": snapshots,
+        "consoleEntries": console_entries,
+        "compactSnapshots": True,
     }
     if final_error is not None:
         result["finalError"] = final_error

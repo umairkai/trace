@@ -76,7 +76,7 @@ export function FlowchartPanel({
     const visitedEdgesSet = new Set(visitedEdgeIds);
 
     const flowNodes: TraceFlowNode[] = blueprint.nodes.map((node) => {
-      const isCurrent = node.id === activeNodeId;
+      const isCurrent = Boolean(activeNodeId) && node.id === activeNodeId;
       const state: FlowNodeState =
         isCurrent && (hasErrorAtCurrentStep || node.kind === 'error')
           ? 'error'
@@ -103,16 +103,16 @@ export function FlowchartPanel({
     });
 
     const flowEdges: Edge[] = blueprint.edges.map((edge) => {
-      const isActive = edge.id === activeEdgeId;
+      const isActive = Boolean(activeEdgeId) && edge.id === activeEdgeId;
       const isVisited = visitedEdgesSet.has(edge.id);
       const stroke =
         edge.branch === 'error' && (isActive || isVisited)
-          ? '#ff85a8'
+          ? '#FF686B'
           : isActive
-            ? '#f381eb'
+            ? '#64C9B4'
             : isVisited
-              ? '#a18ada'
-              : '#65468a';
+              ? '#5B717E'
+              : '#304651';
 
       return {
         id: edge.id,
@@ -121,13 +121,13 @@ export function FlowchartPanel({
         type: 'smoothstep',
         label: edge.label,
         labelStyle: {
-          fill: isActive ? '#f8efff' : '#c6b6d9',
+          fill: isActive ? '#E5EDF5' : '#91A9B8',
           fontSize: 13,
           fontFamily: '"JetBrains Mono", monospace',
         },
         labelBgStyle: {
-          fill: '#080427',
-          fillOpacity: 0.92,
+          fill: '#101820',
+          fillOpacity: 0.94,
         },
         labelBgPadding: [4, 2] as [number, number],
         labelBgBorderRadius: 3,

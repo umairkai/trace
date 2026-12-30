@@ -10,31 +10,30 @@ function getTypeColor(type: MemoryVariable['type']): string {
   switch (type) {
     case 'int':
     case 'float':
-      return 'text-warn';
+      return 'text-select-soft';
     case 'str':
       return 'text-ok';
     case 'bool':
     case 'function':
-      return 'text-accent-soft';
+      return 'text-select';
     case 'list':
     case 'dict':
     case 'tuple':
     case 'set':
     case 'object':
-      return 'text-mut';
-    default:
       return 'text-ink-muted';
+    default:
+      return 'text-ink-subtle';
   }
 }
 
 function getRowAccent(change: MemoryVariable['change']): string {
   switch (change) {
     case 'created':
-      return 'bg-ok-dim/45 shadow-[inset_2px_0_0_var(--color-mut)]';
     case 'updated':
-      return 'bg-accent-dim/35 shadow-[inset_2px_0_0_var(--color-mut)]';
+      return 'memory-row-discover bg-mut-dim shadow-[inset_2px_0_0_var(--color-mut)]';
     case 'returned':
-      return 'bg-warn-dim/45 shadow-[inset_2px_0_0_var(--color-warn)]';
+      return 'bg-accent-dim shadow-[inset_2px_0_0_var(--color-accent)]';
     default:
       return '';
   }

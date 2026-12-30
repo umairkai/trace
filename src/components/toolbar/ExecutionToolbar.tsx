@@ -1,9 +1,10 @@
 import { BookOpen, ChevronDown, SlidersHorizontal } from 'lucide-react';
-import { SAMPLE_CATEGORY_ORDER, SAMPLE_PROGRAMS } from '../../engine';
+import { SAMPLE_CATEGORY_ORDER, SAMPLE_PROGRAMS, STEP_LIMIT_PRESETS } from '../../engine';
 import type {
   ExecutionMode,
   FunctionAnalysis,
   SampleProgram,
+  StepLimitPreset,
 } from '../../types/execution';
 import { TraceWordmark } from '../common/TraceWordmark';
 import { Disclosure } from '../common/Disclosure';
@@ -14,6 +15,7 @@ interface ExecutionToolbarProps {
   readonly isRunning: boolean;
   readonly engineLabel: string;
   readonly showDetails: boolean;
+  readonly maxSteps: StepLimitPreset;
   readonly runMode: ExecutionMode;
   readonly functionAnalysis: FunctionAnalysis | null;
   readonly isAnalyzingFunctions: boolean;
@@ -24,6 +26,7 @@ interface ExecutionToolbarProps {
   readonly onSelectFunction: (name: string) => void;
   readonly onFunctionArgumentChange: (name: string, value: string) => void;
   readonly onResetFunctionArguments: () => void;
+  readonly onMaxStepsChange: (limit: StepLimitPreset) => void;
   readonly onShowDetails: (show: boolean) => void;
   readonly onSelectSample: (sampleId: string) => void;
   readonly onRun: () => void;
@@ -45,6 +48,7 @@ export function ExecutionToolbar({
   isRunning,
   engineLabel,
   showDetails,
+  maxSteps,
   runMode,
   functionAnalysis,
   isAnalyzingFunctions,
@@ -55,6 +59,7 @@ export function ExecutionToolbar({
   onSelectFunction,
   onFunctionArgumentChange,
   onResetFunctionArguments,
+  onMaxStepsChange,
   onShowDetails,
   onSelectSample,
   onRun,
@@ -111,6 +116,26 @@ export function ExecutionToolbar({
                   <input type="checkbox" checked={showDetails} onChange={(event) => onShowDetails(event.target.checked)} />
                   Show technical details
                 </label>
+                <div className="step-limit-setting">
+                  <label htmlFor="execution-step-limit">Execution step limit</label>
+                  <div className="step-limit-select-wrap">
+                    <select
+                      id="execution-step-limit"
+                      value={maxSteps}
+                      onChange={(event) => onMaxStepsChange(Number(event.target.value) as StepLimitPreset)}
+                    >
+                      {STEP_LIMIT_PRESETS.map((preset) => (
+                        <option key={preset.value} value={preset.value}>
+                          {preset.label}: {preset.description}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown size={14} aria-hidden="true" />
+                  </div>
+                  <p className="step-limit-hint">
+                    Saved in your browser. Hard engine cap: 10,000 steps.
+                  </p>
+                </div>
                 <p className="text-ink-muted text-sm">Python runs in your browser using {engineLabel}.</p>
                 <h2>Keyboard shortcuts</h2>
                 <dl className="shortcut-list">
